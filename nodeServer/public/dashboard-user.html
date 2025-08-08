@@ -1,0 +1,15 @@
+<script src="https://cdn.jsdelivr.net/npm/keycloak-js@23.0.1/dist/keycloak.min.js"></script>
+<script>
+  const keycloak = new Keycloak({ url: 'http://localhost:8080', realm: 'yukta', clientId: 'html-client' });
+
+  keycloak.init({ onLoad: 'login-required', pkceMethod: 'S256' }).then(authenticated => {
+    const roles = keycloak.tokenParsed.realm_access?.roles || [];
+
+    if (!roles.includes('user')) {
+      alert("Access Denied: Users only");
+      keycloak.logout({ redirectUri: window.location.origin + '/index.html' });
+    } else {
+      document.body.innerHTML += `<h1>Welcome User: ${keycloak.tokenParsed.preferred_username}</h1>`;
+    }
+  });
+</script>
